@@ -1,0 +1,4 @@
+# Require repository owner review and approval on all pull requests targeting main.
+# Note: On a personal repository, CODEOWNERS enforces owner review; sole-merger
+# discipline is additionally documented in CONTRIBUTING.md.
+* @drititotla-ui

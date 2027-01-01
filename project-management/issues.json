@@ -1,0 +1,1141 @@
+{
+  "repository": "drititotla-ui/Influencer-Budget-Copilot",
+  "project_name": "Influencer Budget Co-pilot",
+  "deadline": "2027-01-04",
+  "roles": {
+    "drititotla-ui": "Repository owner, frontend and integration lead, designated sole merger",
+    "mailtopritika-ux": "ML and backend lead"
+  },
+  "milestones": [
+    {
+      "title": "Phase 1 — Foundation",
+      "due_on": "2027-01-02T23:59:59Z",
+      "description": "Repository setup, interface contract, existing dataset validation/EDA, preprocessing, ML training/evaluation/inference, Streamlit shell, campaign form, and session state."
+    },
+    {
+      "title": "Phase 2 — Integration",
+      "due_on": "2027-01-03T23:59:59Z",
+      "description": "Filtering, ranking, explanations, constrained SciPy budget optimization, evidence-based three-stage investment, performance tracking, reallocation, backend tests/docs, and core frontend views."
+    },
+    {
+      "title": "Phase 3 — Deployment",
+      "due_on": "2027-01-04T23:59:59Z",
+      "description": "Live backend-frontend integration, end-to-end testing, edge-case hardening, UI polish, screenshots, README, Streamlit Community Cloud deployment, and final verification."
+    }
+  ],
+  "labels": [
+    {
+      "name": "backend",
+      "color": "0e8a16",
+      "description": "Python backend logic and core modules",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "frontend",
+      "color": "1d76db",
+      "description": "Streamlit UI, forms, dashboards, and charts",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "machine-learning",
+      "color": "5319e7",
+      "description": "EDA, preprocessing, training, evaluation, inference, and ranking",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "dataset",
+      "color": "c2e0c6",
+      "description": "Dataset validation, schema, and documentation",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "optimization",
+      "color": "fbca04",
+      "description": "Constrained budget optimization and staged investment",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "performance-tracking",
+      "color": "f9d0c4",
+      "description": "Performance evaluation, KPIs, and budget reallocation",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "integration",
+      "color": "006b75",
+      "description": "Backend-frontend contracts, wiring, and joint end-to-end work",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "testing",
+      "color": "bfd4f2",
+      "description": "Unit, integration, edge-case, and smoke testing",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "documentation",
+      "color": "0075ca",
+      "description": "Improvements or additions to documentation",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "deployment",
+      "color": "d93f0b",
+      "description": "Dependencies, configuration, and cloud deployment",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "bug",
+      "color": "d73a4a",
+      "description": "Something isn't working",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "priority:high",
+      "color": "b60205",
+      "description": "Critical path for the Jan 4 MVP",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "priority:medium",
+      "color": "e99695",
+      "description": "Important MVP task with moderate buffer",
+      "reuse_if_exists": true
+    },
+    {
+      "name": "priority:low",
+      "color": "fef2c0",
+      "description": "Polish or supporting deliverable after core MVP works",
+      "reuse_if_exists": true
+    }
+  ],
+  "issues": [
+    {
+      "id": "ID-01",
+      "title": "Set up repository folder structure and .gitignore",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["frontend", "documentation", "priority:high"],
+      "dependencies": [],
+      "objective": "Establish the clean MVP directory layout and Python ignore rules without overwriting existing README.md or LICENSE.",
+      "requirements": [
+        "Create directories: `app/`, `src/`, `data/`, `models/`, `tests/`, and `docs/` (with `.gitkeep` or `__init__.py` as appropriate).",
+        "Add a Python/Streamlit `.gitignore` excluding `__pycache__/`, `.venv/`, `.pytest_cache/`, `.env`, IDE files, and temporary artifacts.",
+        "Keep existing `README.md` and `LICENSE` intact."
+      ],
+      "deliverables": [
+        "Folder skeleton (`app/`, `src/`, `data/`, `models/`, `tests/`, `docs/`)",
+        "`.gitignore`"
+      ],
+      "acceptance_criteria": [
+        "All core folders exist in the repository with clean package markers (`__init__.py` in `src/` and `app/`).",
+        "`.gitignore` prevents committing virtual environments, caches, and secrets.",
+        "Existing `README.md` and `LICENSE` are preserved unchanged."
+      ]
+    },
+    {
+      "id": "ID-02",
+      "title": "Create requirements.txt with pinned MVP dependencies",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["deployment", "documentation", "priority:high"],
+      "dependencies": ["ID-01"],
+      "objective": "Pin the agreed Python tech stack so both developers and Streamlit Community Cloud install consistent versions.",
+      "requirements": [
+        "Include `streamlit`, `pandas`, `numpy`, `scikit-learn`, `scipy`, `plotly`, `joblib`, and `pytest`.",
+        "Exclude unused libraries or out-of-scope packages (no scraping, auth, or payment SDKs).",
+        "Verify clean installation in a fresh Python 3.12 virtual environment."
+      ],
+      "deliverables": [
+        "`requirements.txt`"
+      ],
+      "acceptance_criteria": [
+        "`pip install -r requirements.txt` succeeds cleanly on Python 3.12.",
+        "Versions are constrained cleanly for reproducible installs.",
+        "Only stack-approved dependencies are listed."
+      ]
+    },
+    {
+      "id": "ID-03",
+      "title": "Define shared backend-frontend interface contract (Joint)",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["integration", "documentation", "priority:high"],
+      "dependencies": ["ID-01"],
+      "objective": "Document agreed Python module signatures and data schemas so frontend and backend work proceed in parallel with minimal rework. Joint effort with `mailtopritika-ux` (review and sign-off required via PR).",
+      "requirements": [
+        "Specify inputs/outputs for prediction, filtering/ranking, explanations, budget optimization, three-stage investment, stage gates, performance KPIs, and reallocation.",
+        "Define standard error/status payloads (e.g., infeasible budget, empty matches) and explicit `is_synthetic` / `is_simulated` disclosure flags.",
+        "Capture column names expected across UI tables and Plotly charts."
+      ],
+      "deliverables": [
+        "`docs/interface_contract.md`"
+      ],
+      "acceptance_criteria": [
+        "Every stage of the 7-step workflow has documented function signature, input types, and return schema.",
+        "Failure and edge-case return conventions are explicitly specified.",
+        "Both `drititotla-ui` and `mailtopritika-ux` confirm alignment on the PR."
+      ]
+    },
+    {
+      "id": "ID-04",
+      "title": "Submit and validate existing data/influencers.csv schema",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["dataset", "backend", "priority:high"],
+      "dependencies": ["ID-01"],
+      "objective": "Commit the already-generated `data/influencers.csv` through a dedicated PR (no regeneration) and implement automated schema and integrity validation.",
+      "requirements": [
+        "Submit the existing `data/influencers.csv` at `data/influencers.csv` through a PR authored by `mailtopritika-ux` (do NOT regenerate or synthesize a new dataset).",
+        "Implement `src/data_validation.py` checking required columns, data types, non-empty row count, duplicate IDs, missing values, and valid numeric ranges (e.g., non-negative cost, followers, rates).",
+        "Return structured validation results usable by both tests and CLI checks."
+      ],
+      "deliverables": [
+        "`data/influencers.csv` (existing dataset submitted as-is via PR)",
+        "`src/data_validation.py`"
+      ],
+      "acceptance_criteria": [
+        "Existing `data/influencers.csv` is submitted through a PR by `mailtopritika-ux` with no dataset regeneration.",
+        "`src/data_validation.py` passes on `data/influencers.csv` and flags schema/range violations when given invalid input.",
+        "Validation report prints row count, column list, null counts, and duplicate count."
+      ]
+    },
+    {
+      "id": "ID-05",
+      "title": "Document dataset dictionary and synthetic-data provenance",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["dataset", "documentation", "priority:medium"],
+      "dependencies": ["ID-04"],
+      "objective": "Provide honest, thorough documentation for the existing synthetic influencer dataset so users and reviewers understand its scope and limitations.",
+      "requirements": [
+        "Document every column name, data type, unit, valid range, and business meaning.",
+        "Explicitly state that the dataset is synthetic/simulated and list key generation assumptions and limitations.",
+        "Note how missing/unobserved real-world signals affect ML interpretation."
+      ],
+      "deliverables": [
+        "`docs/dataset.md`"
+      ],
+      "acceptance_criteria": [
+        "100% of columns in `data/influencers.csv` are documented.",
+        "Synthetic/simulated nature and limitations are clearly stated at the top.",
+        "Documentation matches the actual dataset verified by `src/data_validation.py`."
+      ]
+    },
+    {
+      "id": "ID-06",
+      "title": "Perform exploratory data analysis (EDA) on data/influencers.csv",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["dataset", "machine-learning", "priority:medium"],
+      "dependencies": ["ID-04"],
+      "objective": "Explore distributions, segment balance, correlations, and outliers to inform preprocessing, feature engineering, and model selection.",
+      "requirements": [
+        "Summarize row counts by niche, tier, and platform/category (as available in the dataset).",
+        "Check skewness, outliers, and correlations between cost, audience, engagement, and target metric(s).",
+        "Save reproducible EDA script and concise written insights."
+      ],
+      "deliverables": [
+        "`scripts/run_eda.py`",
+        "`docs/eda_summary.md`"
+      ],
+      "acceptance_criteria": [
+        "`scripts/run_eda.py` executes cleanly from repo root without manual edits.",
+        "`docs/eda_summary.md` documents key distributions, outliers, and modeling implications.",
+        "Findings inform preprocessing decisions in subsequent tasks."
+      ]
+    },
+    {
+      "id": "ID-07",
+      "title": "Implement preprocessing and feature engineering pipeline",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["backend", "machine-learning", "priority:high"],
+      "dependencies": ["ID-04", "ID-06"],
+      "objective": "Build a reusable scikit-learn preprocessing and feature-engineering pipeline for model training and inference.",
+      "requirements": [
+        "Implement `src/preprocessing.py` with `ColumnTransformer`/`Pipeline` handling imputation, categorical encoding (unknown-safe), and numeric scaling.",
+        "Add relevant domain features (e.g., cost-per-engagement or efficiency ratios) computed cleanly without target leakage.",
+        "Expose builder functions reusable by both training and inference modules."
+      ],
+      "deliverables": [
+        "`src/preprocessing.py`"
+      ],
+      "acceptance_criteria": [
+        "Pipeline transforms both training and unseen rows containing unexpected categories without crashing.",
+        "No target column or post-outcome feature leaks into input features.",
+        "Output matrix contains zero NaN/Inf values."
+      ]
+    },
+    {
+      "id": "ID-08",
+      "title": "Create deterministic train/validation/test split module",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["backend", "machine-learning", "priority:high"],
+      "dependencies": ["ID-07"],
+      "objective": "Ensure reproducible, leak-free dataset splitting across experiments and final model evaluation.",
+      "requirements": [
+        "Provide a deterministic split helper using a fixed random seed (configurable).",
+        "Stratify by primary categorical segment (e.g., niche or tier) if counts permit, with safe fallback.",
+        "Keep holdout test split strictly isolated from training and hyperparameter selection."
+      ],
+      "deliverables": [
+        "`src/data_split.py`"
+      ],
+      "acceptance_criteria": [
+        "Repeated calls with the same seed return identical indices.",
+        "Train, validation (or CV), and test sets have zero row overlap.",
+        "Split sizes and class/segment coverage are logged clearly."
+      ]
+    },
+    {
+      "id": "ID-09",
+      "title": "Train baseline and candidate ML models for ROI/engagement",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["backend", "machine-learning", "priority:high"],
+      "dependencies": ["ID-08"],
+      "objective": "Train a transparent baseline model and candidate scikit-learn regressors, selecting and saving the best pipeline artifact for inference.",
+      "requirements": [
+        "Implement `src/train_model.py` comparing at least one linear baseline (e.g., Ridge) and one or more nonlinear models (e.g., RandomForestRegressor / HistGradientBoostingRegressor).",
+        "Fit preprocessing strictly inside training folds via scikit-learn `Pipeline`.",
+        "Serialize the selected fitted pipeline and feature metadata to `models/` using `joblib`."
+      ],
+      "deliverables": [
+        "`src/train_model.py`",
+        "Serialized model artifact in `models/`"
+      ],
+      "acceptance_criteria": [
+        "`src/train_model.py` runs deterministically end to end on `data/influencers.csv`.",
+        "Model selection is justified using validation/CV metrics vs. baseline.",
+        "Saved artifact reloads cleanly and includes metadata (target, features, seed, `is_synthetic: true`)."
+      ]
+    },
+    {
+      "id": "ID-10",
+      "title": "Evaluate ML models and persist metrics report",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["machine-learning", "testing", "documentation", "priority:high"],
+      "dependencies": ["ID-09"],
+      "objective": "Measure holdout test performance honestly and document model behavior, errors, and synthetic-data caveats.",
+      "requirements": [
+        "Compute MAE, RMSE, and R² on the untouched holdout set (plus CV mean/std summary).",
+        "Include error breakdown by influencer tier or niche to detect weak segments.",
+        "Save machine-readable metrics JSON and concise human-readable report."
+      ],
+      "deliverables": [
+        "`models/metrics.json`",
+        "`docs/model_evaluation.md`"
+      ],
+      "acceptance_criteria": [
+        "Metrics compare baseline vs. selected model on identical holdout rows.",
+        "Segment-level error summary and residual observations are documented.",
+        "Report clearly discloses that metrics reflect synthetic data, not live Instagram outcomes."
+      ]
+    },
+    {
+      "id": "ID-11",
+      "title": "Implement ML inference and prediction wrapper",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["backend", "machine-learning", "priority:high"],
+      "dependencies": ["ID-03", "ID-09"],
+      "objective": "Provide a clean inference interface used by ranking, optimization, and the Streamlit UI without exposing training internals.",
+      "requirements": [
+        "Implement `src/predictor.py` loading the serialized pipeline once with graceful missing-model errors.",
+        "Support single-record and batch DataFrame predictions returning predicted metrics, efficiency score inputs, and `is_synthetic=True` metadata.",
+        "Validate required input columns and clip/flag non-physical predictions (e.g., negative engagement)."
+      ],
+      "deliverables": [
+        "`src/predictor.py`"
+      ],
+      "acceptance_criteria": [
+        "Batch and single inference match `docs/interface_contract.md`.",
+        "Invalid inputs raise clear, descriptive exceptions rather than opaque tracebacks.",
+        "Predictions contain zero NaN/Inf values."
+      ]
+    },
+    {
+      "id": "ID-12",
+      "title": "Build Streamlit app shell, navigation, and theme",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["frontend", "priority:high"],
+      "dependencies": ["ID-02"],
+      "objective": "Create the runnable Streamlit application skeleton, cohesive visual theme, and navigation aligned with the 7-step core workflow.",
+      "requirements": [
+        "Configure `.streamlit/config.toml` with a clean, readable palette and typography.",
+        "Create `app/main.py` with navigation across: Campaign Brief, Recommendations, Budget Plan, Staged Investment, Performance & Reallocation.",
+        "Keep page components modular under `app/views/` or `app/components/`."
+      ],
+      "deliverables": [
+        "`.streamlit/config.toml`",
+        "`app/main.py`",
+        "Placeholder view modules matching workflow steps"
+      ],
+      "acceptance_criteria": [
+        "`streamlit run app/main.py` launches locally with zero errors.",
+        "All workflow sections are reachable via navigation with clear step order.",
+        "Theme is applied consistently across desktop and narrower viewports."
+      ]
+    },
+    {
+      "id": "ID-13",
+      "title": "Add persistent synthetic/simulated data disclosure banner",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["frontend", "documentation", "priority:medium"],
+      "dependencies": ["ID-12"],
+      "objective": "Build a reusable UI disclosure component clearly labeling synthetic dataset records, ML estimates, and simulated campaign results.",
+      "requirements": [
+        "Create a reusable banner/badge helper (e.g., `app/components/disclosures.py`).",
+        "Distinguish clearly between synthetic dataset/ML estimates and user-entered vs. simulated performance numbers.",
+        "Keep wording concise and non-intrusive while remaining clearly visible."
+      ],
+      "deliverables": [
+        "`app/components/disclosures.py`"
+      ],
+      "acceptance_criteria": [
+        "Component can be rendered cleanly on any view with context-specific text.",
+        "Synthetic/simulated disclosures remain visible throughout recommendations, budget, and performance screens.",
+        "Does not clutter primary interactive forms."
+      ]
+    },
+    {
+      "id": "ID-14",
+      "title": "Build campaign brief input form",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["frontend", "priority:high"],
+      "dependencies": ["ID-03", "ID-12"],
+      "objective": "Collect all campaign parameters required for ML predictions, filtering, optimization, and staged investment planning.",
+      "requirements": [
+        "Provide inputs for campaign name, total budget, primary goal (awareness/engagement/conversions/ROI), target niche(s), follower/tier preferences, duration, and risk tolerance.",
+        "Provide optional per-influencer budget cap and max influencer count controls.",
+        "Use schema field names matching `docs/interface_contract.md`."
+      ],
+      "deliverables": [
+        "`app/views/campaign_form.py`"
+      ],
+      "acceptance_criteria": [
+        "Form renders cleanly with sensible defaults for quick demo use.",
+        "Submitted payload matches the campaign contract in `docs/interface_contract.md`.",
+        "Existing inputs remain populated when navigating away and back."
+      ]
+    },
+    {
+      "id": "ID-15",
+      "title": "Add campaign input validation and budget guardrails",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["frontend", "priority:high"],
+      "dependencies": ["ID-14"],
+      "objective": "Prevent invalid campaign parameters from reaching backend optimization or producing confusing results.",
+      "requirements": [
+        "Validate positive total budget, min cap ≤ max cap ≤ total budget, non-empty campaign name, and at least one selected niche.",
+        "Extract pure validation helper functions so they can be unit-tested cleanly.",
+        "Show clear inline field/form errors without crashing the app."
+      ],
+      "deliverables": [
+        "Validation helper module (e.g., `app/validation.py`)",
+        "Updated `app/views/campaign_form.py`"
+      ],
+      "acceptance_criteria": [
+        "Zero/negative budgets and inverted min/max caps are blocked with actionable messages.",
+        "Valid submissions save cleanly into session state and advance workflow status.",
+        "Validation helpers are independently importable for testing."
+      ]
+    },
+    {
+      "id": "ID-16",
+      "title": "Implement Streamlit session state persistence module",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["frontend", "integration", "priority:high"],
+      "dependencies": ["ID-03", "ID-12"],
+      "objective": "Centralize Streamlit session state keys and lifecycle transitions across the 7-step workflow.",
+      "requirements": [
+        "Implement `app/state.py` managing campaign brief, predictions, recommendations, optimization plan, staged plan, stage performance entries, and reallocation history.",
+        "Invalidate downstream computed state safely when campaign inputs change.",
+        "Provide a clear reset-campaign control with confirmation."
+      ],
+      "deliverables": [
+        "`app/state.py`"
+      ],
+      "acceptance_criteria": [
+        "All keys are initialized centrally with typed defaults (no scattered `st.session_state` typos).",
+        "Changing campaign parameters clears stale downstream allocations/performance state.",
+        "Navigating across views preserves state reliably."
+      ]
+    },
+    {
+      "id": "ID-17",
+      "title": "Add clearly labeled fixture adapter for parallel UI development",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 1 — Foundation",
+      "labels": ["frontend", "integration", "priority:medium"],
+      "dependencies": ["ID-03", "ID-16"],
+      "objective": "Provide a lightweight, temporary fixture adapter with minimal contract-compliant sample payloads so UI screens can be built before backend modules merge — NOT a parallel backend implementation.",
+      "requirements": [
+        "Implement `app/services/backend_adapter.py` with static/minimal contract-compliant sample payloads strictly for temporary UI wiring (no ML, optimization, or reallocation algorithms duplicated in the frontend).",
+        "Clearly flag fixture outputs with `is_synthetic: true` and `source: 'ui_fixture'`.",
+        "Keep a single clean swap point to replace fixtures completely with Pritika's live backend modules in ID-38."
+      ],
+      "deliverables": [
+        "`app/services/backend_adapter.py` (temporary fixture adapter only)"
+      ],
+      "acceptance_criteria": [
+        "Adapter matches `docs/interface_contract.md` signatures with lightweight static fixtures only (no parallel backend logic).",
+        "Fixture payloads cannot be silently mistaken for live model outputs.",
+        "Single adapter module cleanly swaps to live backend modules in ID-38."
+      ]
+    },
+    {
+      "id": "ID-18",
+      "title": "Implement influencer eligibility filtering module",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "machine-learning", "priority:high"],
+      "dependencies": ["ID-03", "ID-11"],
+      "objective": "Filter the influencer pool against hard campaign constraints before ranking and optimization.",
+      "requirements": [
+        "Filter by target niche(s), follower/tier bounds, minimum engagement threshold, and affordability relative to budget/per-influencer cap.",
+        "Return both the filtered DataFrame and filter summary metadata (counts removed per rule).",
+        "Handle zero-match campaigns gracefully without raising unexpected exceptions."
+      ],
+      "deliverables": [
+        "`src/recommendations.py` (filtering functions)"
+      ],
+      "acceptance_criteria": [
+        "Excluded influencers never violate niche, tier, or cost filters.",
+        "Filter summary reports exact pre- and post-filter counts.",
+        "Zero-match inputs return empty DataFrame plus informative diagnostic reason."
+      ]
+    },
+    {
+      "id": "ID-19",
+      "title": "Implement multi-factor influencer ranking engine",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "machine-learning", "priority:high"],
+      "dependencies": ["ID-18"],
+      "objective": "Rank eligible influencers according to campaign goal using predicted performance, efficiency, and risk signals.",
+      "requirements": [
+        "Normalize scoring components cleanly across candidates (avoid divide-by-zero).",
+        "Support goal-specific weight presets (e.g., awareness vs. engagement vs. ROI/conversions).",
+        "Return deterministic ranking order with composite score and component sub-scores."
+      ],
+      "deliverables": [
+        "Ranking functions in `src/recommendations.py`"
+      ],
+      "acceptance_criteria": [
+        "Changing campaign goal shifts rankings in the expected direction.",
+        "Output includes rank, composite score, and normalized sub-scores.",
+        "Handles single-row and tie cases deterministically."
+      ]
+    },
+    {
+      "id": "ID-20",
+      "title": "Implement human-readable recommendation explanations",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "machine-learning", "priority:medium"],
+      "dependencies": ["ID-19"],
+      "objective": "Explain why each influencer is recommended using transparent, deterministic signals tied to model predictions and campaign criteria.",
+      "requirements": [
+        "Generate concise bullet/sentence explanations highlighting top positive drivers (efficiency, goal fit, predicted ROI/engagement) and notable risks/caveats.",
+        "Avoid ungrounded or fabricated claims; reference actual data/prediction fields.",
+        "Include synthetic-estimate qualifier where appropriate."
+      ],
+      "deliverables": [
+        "Explanation generator in `src/recommendations.py`"
+      ],
+      "acceptance_criteria": [
+        "Every ranked influencer receives a non-empty, distinct, data-grounded explanation.",
+        "Explanations accurately reflect sub-scores and campaign goal.",
+        "Matches `docs/interface_contract.md` output schema."
+      ]
+    },
+    {
+      "id": "ID-21",
+      "title": "Implement budget optimization constraints and feasibility checks",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "optimization", "priority:high"],
+      "dependencies": ["ID-03", "ID-19"],
+      "objective": "Define and validate all hard budget and diversification constraints before invoking the solver.",
+      "requirements": [
+        "Enforce total allocation ≤ available/remaining budget, per-influencer min/max bounds, max selected count, and optional tier/niche diversification caps.",
+        "Detect infeasible setups early and return structured diagnostics with suggested adjustments.",
+        "Prevent negative allocations or floating-point budget overshoots."
+      ],
+      "deliverables": [
+        "Constraint validation module/helpers in `src/optimizer.py`"
+      ],
+      "acceptance_criteria": [
+        "Infeasible budgets (e.g., budget below minimum required spend) return clear status and reason.",
+        "Helper function independently validates any candidate allocation dict/DataFrame.",
+        "Total spend tolerance strictly prevents exceeding budget."
+      ]
+    },
+    {
+      "id": "ID-22",
+      "title": "Build SciPy constrained budget optimization solver",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "optimization", "priority:high"],
+      "dependencies": ["ID-21"],
+      "objective": "Compute an optimal influencer budget allocation maximizing predicted campaign return subject to hard constraints.",
+      "requirements": [
+        "Use `scipy.optimize` (e.g., `milp` / `linprog` / `minimize` with SLSQP as best fit for chosen formulation) with deterministic behavior.",
+        "Return per-influencer allocated spend, expected return, total allocated, unallocated reserve, solver status, and constraint-check pass flag.",
+        "Provide a safe fallback diagnostic if solver fails to converge."
+      ],
+      "deliverables": [
+        "`src/optimizer.py`"
+      ],
+      "acceptance_criteria": [
+        "Returned allocations pass the hard constraint validator 100% of the time.",
+        "Total allocated + unallocated reserve equals available budget within rounding tolerance (≤ 0.01).",
+        "Output matches `docs/interface_contract.md`."
+      ]
+    },
+    {
+      "id": "ID-23",
+      "title": "Implement evidence-based three-stage investment planner",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "optimization", "priority:high"],
+      "dependencies": ["ID-22"],
+      "objective": "Replace naive fixed budget splits with an evidence-based Stage 1 (Test) → Stage 2 (Scale) → Stage 3 (Commit) investment plan.",
+      "requirements": [
+        "Implement `src/staged_investment.py` computing stage tranche sizes from evidence factors: prediction confidence/variance, campaign risk tolerance, influencer pool diversity, and remaining budget.",
+        "Output explicit rationale explaining why each stage received its percentage/amount.",
+        "Ensure Stage 1 + Stage 2 + Stage 3 + reserve ≤ total budget strictly."
+      ],
+      "deliverables": [
+        "`src/staged_investment.py`"
+      ],
+      "acceptance_criteria": [
+        "Stage proportions vary logically when risk tolerance or prediction uncertainty changes (not hardcoded fixed splits).",
+        "Every stage includes explicit entry/exit evidence criteria and dollar/currency breakdown.",
+        "Sum of stage allocations never exceeds total available budget."
+      ]
+    },
+    {
+      "id": "ID-24",
+      "title": "Implement stage advancement gate evaluator",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "optimization", "performance-tracking", "priority:high"],
+      "dependencies": ["ID-23"],
+      "objective": "Evaluate observed/simulated stage performance evidence to recommend Advance, Hold, or Pause decisions before releasing subsequent funds.",
+      "requirements": [
+        "Compare actual stage KPIs against baseline expectations and minimum statistical/sample thresholds.",
+        "Return decision (`advance`, `hold`, `pause`), confidence note, and concise evidence-backed reasons per influencer and overall stage.",
+        "Prevent advancing automatically when critical performance thresholds fail."
+      ],
+      "deliverables": [
+        "Gate evaluation functions in `src/staged_investment.py`"
+      ],
+      "acceptance_criteria": [
+        "Strong performers meeting thresholds receive `advance`; underperformers receive `hold` or `pause`.",
+        "Insufficient data / zero spend triggers `hold` rather than blind scaling.",
+        "Output conforms to `docs/interface_contract.md`."
+      ]
+    },
+    {
+      "id": "ID-25",
+      "title": "Implement performance tracking and KPI calculation module",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "performance-tracking", "priority:high"],
+      "dependencies": ["ID-03", "ID-23"],
+      "objective": "Calculate actual vs. predicted campaign metrics at both influencer and stage levels with safe zero-division handling.",
+      "requirements": [
+        "Implement `src/performance.py` calculating engagement rate, reach/CPM, conversion rate, CPA, ROI, spend utilization, and predicted-vs-actual variance.",
+        "Track cumulative spend and compute exact remaining unspent funds.",
+        "Validate incoming performance records (non-negative metrics, optional simulated-data flag)."
+      ],
+      "deliverables": [
+        "`src/performance.py`"
+      ],
+      "acceptance_criteria": [
+        "Zero impressions/spend/conversions produce safe `None`/`0.0` KPIs with no ZeroDivisionError or NaN leaks.",
+        "Cumulative spend + remaining funds equals total campaign budget.",
+        "Handles both single-stage and multi-stage records cleanly."
+      ]
+    },
+    {
+      "id": "ID-26",
+      "title": "Implement evidence-based budget reallocation engine",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "optimization", "performance-tracking", "priority:high"],
+      "dependencies": ["ID-22", "ID-24", "ID-25"],
+      "objective": "Reallocate strictly the remaining unspent budget after a stage evaluation, shifting funds toward validated performers.",
+      "requirements": [
+        "Implement `src/reallocation.py` combining prior predicted potential with observed stage ROI/efficiency (evidence-weighted update).",
+        "Freeze already-spent funds; optimize only `remaining_budget = total_budget - cumulative_spent`.",
+        "Return before/after allocation comparison, delta per influencer, unallocated reserve, and clear human-readable rationale for each major shift."
+      ],
+      "deliverables": [
+        "`src/reallocation.py`"
+      ],
+      "acceptance_criteria": [
+        "Already-spent funds are never modified or overspent.",
+        "`cumulative_spent + new_remaining_allocations + reserve <= total_budget` holds strictly.",
+        "Paused/underperforming influencers lose remaining allocation relative to validated outperformers."
+      ]
+    },
+    {
+      "id": "ID-27",
+      "title": "Write unit tests for dataset validation and ML pipeline",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "machine-learning", "testing", "priority:high"],
+      "dependencies": ["ID-04", "ID-07", "ID-11"],
+      "objective": "Ensure schema validation, preprocessing, splitting, and inference behave reliably under valid and invalid inputs.",
+      "requirements": [
+        "Add pytest tests covering valid `data/influencers.csv` check, corrupt/missing-column detection, preprocessing unknown categories, deterministic splits, and inference output bounds/errors."
+      ],
+      "deliverables": [
+        "`tests/test_data_and_ml.py`"
+      ],
+      "acceptance_criteria": [
+        "All tests pass via `pytest tests/test_data_and_ml.py`.",
+        "Tests run fast (< 15s) without network access.",
+        "Failure paths raise clear expected errors."
+      ]
+    },
+    {
+      "id": "ID-28",
+      "title": "Write unit tests for recommendation filtering and ranking",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "machine-learning", "testing", "priority:medium"],
+      "dependencies": ["ID-18", "ID-19", "ID-20"],
+      "objective": "Verify eligibility filtering, goal-aware ranking, tie stability, and explanation grounding.",
+      "requirements": [
+        "Cover niche/cost/engagement filter correctness, empty match output, single-candidate ranking, goal weight shifts, and non-empty explanations."
+      ],
+      "deliverables": [
+        "`tests/test_recommendations.py`"
+      ],
+      "acceptance_criteria": [
+        "All tests pass via `pytest tests/test_recommendations.py`.",
+        "Deterministic ranking verified across repeated runs.",
+        "Explanations verified non-empty for all returned candidates."
+      ]
+    },
+    {
+      "id": "ID-29",
+      "title": "Write unit tests for optimization, staging, and reallocation",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "optimization", "testing", "priority:high"],
+      "dependencies": ["ID-22", "ID-23", "ID-24", "ID-25", "ID-26"],
+      "objective": "Lock in mathematical correctness and budget safety invariants across optimization, staged investment, KPI tracking, and reallocation.",
+      "requirements": [
+        "Assert hard budget ceilings, cap compliance, infeasible-budget handling, non-fixed evidence-driven stage sizing, gate decisions (`advance`/`hold`/`pause`), zero-division KPI safety, and conservation of remaining funds during reallocation."
+      ],
+      "deliverables": [
+        "`tests/test_optimization_and_staging.py`"
+      ],
+      "acceptance_criteria": [
+        "All tests pass via `pytest tests/test_optimization_and_staging.py`.",
+        "Zero budget-overshoot violations across parametrized test cases.",
+        "Reallocation strictly respects already-spent funds."
+      ]
+    },
+    {
+      "id": "ID-30",
+      "title": "Document backend modules, formulas, and stage-gate logic",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["backend", "documentation", "priority:medium"],
+      "dependencies": ["ID-11", "ID-19", "ID-22", "ID-23", "ID-26"],
+      "objective": "Summarize backend architecture, scoring/optimization math, evidence-based staging rationale, and reallocation rules for reviewers and collaborators.",
+      "requirements": [
+        "Document module map, objective function & constraints, evidence-based three-stage sizing formula, gate thresholds, and reallocation weighting.",
+        "Keep documentation concise and aligned with implemented code."
+      ],
+      "deliverables": [
+        "`docs/backend_architecture.md`"
+      ],
+      "acceptance_criteria": [
+        "Covers every core backend module in `src/`.",
+        "Clearly distinguishes modeled assumptions vs. empirical data.",
+        "No contradictions with `docs/interface_contract.md`."
+      ]
+    },
+    {
+      "id": "ID-31",
+      "title": "Build recommendation dashboard table and interactive filters",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["frontend", "priority:high"],
+      "dependencies": ["ID-16", "ID-17"],
+      "objective": "Present ranked influencers with intuitive filtering, sorting, and top-level KPI metrics.",
+      "requirements": [
+        "Show summary metrics (eligible count, avg predicted ROI/engagement, budget fit).",
+        "Render clean formatted table with interactive filters (niche, tier, max cost, sort key).",
+        "Handle empty-filter and missing-campaign states gracefully."
+      ],
+      "deliverables": [
+        "`app/views/recommendations.py`"
+      ],
+      "acceptance_criteria": [
+        "Filters update table and KPI summary dynamically without errors.",
+        "Numeric columns format currency, followers, and percentages consistently.",
+        "Synthetic-data disclosure banner is visible."
+      ]
+    },
+    {
+      "id": "ID-32",
+      "title": "Build recommendation detail and explanation cards",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["frontend", "priority:medium"],
+      "dependencies": ["ID-31"],
+      "objective": "Make influencer recommendations transparent by showing structured explanations and risk caveats for selected candidates.",
+      "requirements": [
+        "Add expandable/card view displaying predicted metrics, score breakdown, cost efficiency, and explanation bullets from the backend contract.",
+        "Highlight synthetic-prediction qualifier clearly."
+      ],
+      "deliverables": [
+        "Explanation card component in `app/components/influencer_cards.py` integrated into `app/views/recommendations.py`"
+      ],
+      "acceptance_criteria": [
+        "Clicking/expanding any recommended influencer displays its score drivers and caveats.",
+        "Renders cleanly with both short and long explanation lists.",
+        "Matches visual theme of the dashboard."
+      ]
+    },
+    {
+      "id": "ID-33",
+      "title": "Build budget allocation summary and constraint status view",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["frontend", "optimization", "priority:high"],
+      "dependencies": ["ID-16", "ID-17"],
+      "objective": "Display the optimized allocation plan alongside clear verification that budget constraints are respected.",
+      "requirements": [
+        "Show KPI strip: Total Budget, Allocated Spend, Unallocated Reserve, Expected Return.",
+        "Display explicit constraint-status badges (budget ceiling, cap limits, diversification) and clear warning cards for infeasible setups.",
+        "Include itemized allocation table."
+      ],
+      "deliverables": [
+        "`app/views/budget_plan.py`"
+      ],
+      "acceptance_criteria": [
+        "Allocated + unallocated figures visually reconcile to total budget.",
+        "Infeasible optimization status renders actionable guidance instead of empty charts.",
+        "Synthetic estimate disclosure is visible."
+      ]
+    },
+    {
+      "id": "ID-34",
+      "title": "Build Plotly budget allocation and expected ROI charts",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["frontend", "optimization", "priority:high"],
+      "dependencies": ["ID-33"],
+      "objective": "Visualize optimized spend distribution and expected returns using clean, interactive Plotly charts.",
+      "requirements": [
+        "Add spend-share chart (bar/treemap or donut with clear labels) and cost-vs-expected-return comparison chart.",
+        "Use consistent color palette, readable hover tooltips, currency formatting, and subtitles marking values as estimated/synthetic."
+      ],
+      "deliverables": [
+        "Chart helpers in `app/components/charts.py` wired into `app/views/budget_plan.py`"
+      ],
+      "acceptance_criteria": [
+        "Charts resize cleanly and display clear legends/axis labels with zero clipping.",
+        "Hover tooltips show exact formatted spend and expected return.",
+        "Handles empty or single-influencer allocations gracefully."
+      ]
+    },
+    {
+      "id": "ID-35",
+      "title": "Build three-stage investment timeline and gate tracker UI",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["frontend", "optimization", "priority:high"],
+      "dependencies": ["ID-16", "ID-33"],
+      "objective": "Showcase the product's core differentiator: evidence-based Stage 1 → Stage 2 → Stage 3 budget release with gate criteria and remaining-fund visibility.",
+      "requirements": [
+        "Render a clear visual breakdown of Stage 1 (Test), Stage 2 (Scale), and Stage 3 (Commit) tranches plus unallocated reserve.",
+        "Display the evidence rationale behind non-fixed tranche sizing and current gate decision badge (`Advance` / `Hold` / `Pause`).",
+        "Add Plotly stacked/waterfall chart illustrating staged budget commitment vs. remaining funds."
+      ],
+      "deliverables": [
+        "`app/views/staged_investment.py`"
+      ],
+      "acceptance_criteria": [
+        "Users immediately see why each stage received its budget and what evidence unlocks the next stage.",
+        "Remaining funds update accurately as stages progress.",
+        "No misleading implication of guaranteed returns."
+      ]
+    },
+    {
+      "id": "ID-36",
+      "title": "Build performance input forms for observed or simulated results",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["frontend", "performance-tracking", "priority:high"],
+      "dependencies": ["ID-16", "ID-35"],
+      "objective": "Allow users to enter stage performance metrics per influencer (or load clearly labeled simulated demo values) to drive evaluation and reallocation.",
+      "requirements": [
+        "Editable form/data editor for actual spend, impressions, engagements, and conversions per influencer in the active stage.",
+        "Validate non-negative inputs and warn/block spend exceeding the stage allocation.",
+        "Provide an optional 'Load Simulated Demo Results' button clearly marked as simulated."
+      ],
+      "deliverables": [
+        "`app/views/performance.py` (input form section)"
+      ],
+      "acceptance_criteria": [
+        "Submitting valid metrics persists them into session state and triggers KPI/gate refresh.",
+        "Negative values or excessive stage spend are cleanly rejected with helpful messages.",
+        "Simulated demo values are unmistakably labeled as simulated."
+      ]
+    },
+    {
+      "id": "ID-37",
+      "title": "Build performance comparison and reallocation Plotly charts",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 2 — Integration",
+      "labels": ["frontend", "performance-tracking", "optimization", "priority:high"],
+      "dependencies": ["ID-36"],
+      "objective": "Visualize predicted vs. actual stage KPIs and the resulting evidence-based reallocation of remaining funds.",
+      "requirements": [
+        "Add Plotly predicted-vs-actual comparison charts (engagement/ROI/conversions) highlighting outperformers vs. underperformers.",
+        "Display before-vs-after reallocation bar chart, spend-delta table, remaining budget check, and rationale summary.",
+        "Include action control to apply the updated remaining-fund plan."
+      ],
+      "deliverables": [
+        "Performance/reallocation charts in `app/components/charts.py` and `app/views/performance.py`"
+      ],
+      "acceptance_criteria": [
+        "Visual diff clearly separates already-spent funds from reallocated remaining funds.",
+        "Tooltips and variance badges are easy to read.",
+        "Synthetic/simulated disclosure remains visible."
+      ]
+    },
+    {
+      "id": "ID-38",
+      "title": "Integrate frontend views with live backend modules (Joint)",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["integration", "frontend", "backend", "priority:high"],
+      "dependencies": ["ID-11", "ID-20", "ID-22", "ID-24", "ID-25", "ID-26", "ID-31", "ID-34", "ID-35", "ID-37"],
+      "objective": "Replace the temporary UI fixture adapter with Pritika's live backend modules so the entire 7-step workflow executes on real model/optimization outputs. Joint debugging with `mailtopritika-ux`.",
+      "requirements": [
+        "Wire `app/services/backend_adapter.py` to `src/predictor.py`, `src/recommendations.py`, `src/optimizer.py`, `src/staged_investment.py`, `src/performance.py`, and `src/reallocation.py`.",
+        "Add `@st.cache_resource` / `@st.cache_data` appropriately for model and dataset loading without caching mutable user state.",
+        "Wrap backend calls with clear, user-friendly error handling."
+      ],
+      "deliverables": [
+        "Live-wired `app/services/backend_adapter.py`"
+      ],
+      "acceptance_criteria": [
+        "All 7 workflow steps run end to end using live backend modules (no mock fixture path active by default).",
+        "No contract mismatch exceptions or missing-column errors.",
+        "Reloading/rerunning Streamlit remains responsive."
+      ]
+    },
+    {
+      "id": "ID-39",
+      "title": "Add frontend validation and session-state smoke tests",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["frontend", "testing", "priority:medium"],
+      "dependencies": ["ID-15", "ID-16", "ID-38"],
+      "objective": "Catch UI regressions in form validation, session resets, and adapter wiring using automated pytest checks.",
+      "requirements": [
+        "Test campaign validation edge cases, state initialization/invalidation/reset, and basic view rendering via Streamlit `AppTest` (where practical)."
+      ],
+      "deliverables": [
+        "`tests/test_frontend.py`"
+      ],
+      "acceptance_criteria": [
+        "`pytest tests/test_frontend.py` passes cleanly.",
+        "Key invalid-input and reset flows are covered.",
+        "Tests run reliably in headless mode."
+      ]
+    },
+    {
+      "id": "ID-40",
+      "title": "Run end-to-end integration tests for the 7-step workflow (Joint)",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["integration", "testing", "priority:high"],
+      "dependencies": ["ID-38"],
+      "objective": "Verify numeric consistency, constraint preservation, and data flow across the entire pipeline from campaign input to budget reallocation. Joint verification with `mailtopritika-ux`.",
+      "requirements": [
+        "Create automated integration test(s) executing: Campaign → Prediction → Recommendations → Optimization → 3-stage plan → Stage 1 performance → Gate evaluation → Reallocation.",
+        "Verify total budget is conserved end to end across multiple campaign scenarios (low, medium, high budget)."
+      ],
+      "deliverables": [
+        "`tests/test_e2e_workflow.py`"
+      ],
+      "acceptance_criteria": [
+        "All integration scenarios pass via `pytest tests/test_e2e_workflow.py`.",
+        "Budget invariants hold at every transition.",
+        "Any discovered mismatches are logged as GitHub issues (`bug`) or fixed via PR."
+      ]
+    },
+    {
+      "id": "ID-41",
+      "title": "Test and harden backend edge cases and extreme budgets (Joint)",
+      "assignee": "mailtopritika-ux",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["backend", "optimization", "testing", "priority:high"],
+      "dependencies": ["ID-27", "ID-28", "ID-29", "ID-40"],
+      "objective": "Stress-test backend modules against boundary inputs and eliminate crashes or numerical instability. Joint review with `drititotla-ui`.",
+      "requirements": [
+        "Test ultra-low/zero-feasible budget, single eligible influencer, all-zero performance metrics, extreme ROI outliers, and depleted remaining budget (0 left).",
+        "Fix any discovered numerical/edge-case defects and add regression tests."
+      ],
+      "deliverables": [
+        "Hardened backend fixes (if needed) and edge-case tests in `tests/test_edge_cases.py`"
+      ],
+      "acceptance_criteria": [
+        "No unhandled exceptions, NaN/Inf values, or budget overshoots across boundary scenarios.",
+        "Full backend pytest suite passes cleanly.",
+        "Graceful status diagnostics returned for impossible scenarios."
+      ]
+    },
+    {
+      "id": "ID-42",
+      "title": "Polish UI layout, tooltips, empty states, and readability",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["frontend", "priority:medium"],
+      "dependencies": ["ID-38"],
+      "objective": "Elevate visual clarity and usability across all screens prior to demo screenshots and cloud deployment.",
+      "requirements": [
+        "Standardize spacing, currency/percentage formatting, section headers, and help tooltips.",
+        "Verify helpful empty states guide the user to complete prerequisite steps (e.g., submitting campaign brief before opening Budget Plan).",
+        "Check color contrast and chart readability on standard laptop screens."
+      ],
+      "deliverables": [
+        "Polished Streamlit views and component styles"
+      ],
+      "acceptance_criteria": [
+        "No overlapping text, clipped charts, or inconsistent number formatting.",
+        "Navigating straight to any later step shows clear guidance instead of blank/error states.",
+        "Workflow feels cohesive from Step 1 through Step 7."
+      ]
+    },
+    {
+      "id": "ID-43",
+      "title": "Verify frontend error handling and reallocation edge states (Joint)",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["frontend", "integration", "testing", "priority:high"],
+      "dependencies": ["ID-40", "ID-41"],
+      "objective": "Ensure every backend edge-case status surfaces cleanly in the UI without exposing Python tracebacks. Joint spot-check with `mailtopritika-ux`.",
+      "requirements": [
+        "Manually verify UI behavior for infeasible budget, zero matching influencers, paused stage gate, zero remaining budget, and invalid performance entries.",
+        "Fix any raw traceback leaks or confusing status banners."
+      ],
+      "deliverables": [
+        "Verified edge-state handling fixes in `app/`"
+      ],
+      "acceptance_criteria": [
+        "Every tested edge case displays a calm, actionable UI message.",
+        "No uncaught exceptions appear in browser or Streamlit logs.",
+        "Reset/recovery flow works cleanly after hitting an error state."
+      ]
+    },
+    {
+      "id": "ID-44",
+      "title": "Capture annotated MVP screenshots for documentation",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["documentation", "frontend", "priority:low"],
+      "dependencies": ["ID-42", "ID-43"],
+      "objective": "Capture clean, high-resolution screenshots of the working MVP covering each core workflow stage.",
+      "requirements": [
+        "Save screenshots under `docs/screenshots/` for: Campaign Form, Recommendations & Explanations, Budget Optimization Charts, Three-Stage Investment Plan, and Performance & Reallocation.",
+        "Ensure synthetic/simulated disclosure banners are visible in screenshots."
+      ],
+      "deliverables": [
+        "Screenshots in `docs/screenshots/`"
+      ],
+      "acceptance_criteria": [
+        "At least 5 crisp screenshots cover the full workflow.",
+        "No local paths, secrets, or error banners appear.",
+        "Images are lightweight enough for fast GitHub README loading."
+      ]
+    },
+    {
+      "id": "ID-45",
+      "title": "Write final README.md with setup, workflow, and disclaimers",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["documentation", "priority:high"],
+      "dependencies": ["ID-05", "ID-10", "ID-30", "ID-44"],
+      "objective": "Create a concise, reviewer-ready README documenting the MVP, setup instructions, architecture, team ownership, and synthetic-data disclaimers.",
+      "requirements": [
+        "Include project overview, 7-step workflow diagram/summary, tech stack, folder structure, local run & pytest commands, links to `docs/`, screenshots, team roles (`mailtopritika-ux` & `drititotla-ui`), and explicit scope exclusions.",
+        "Prominently state that dataset records and simulated performance results are synthetic."
+      ],
+      "deliverables": [
+        "Updated `README.md`"
+      ],
+      "acceptance_criteria": [
+        "A new user can clone, install, test, and run the app following README instructions alone.",
+        "All links and screenshot paths resolve cleanly on GitHub.",
+        "Synthetic/simulated disclaimers are unmistakable."
+      ]
+    },
+    {
+      "id": "ID-46",
+      "title": "Deploy MVP to Streamlit Community Cloud",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["deployment", "priority:high"],
+      "dependencies": ["ID-02", "ID-43", "ID-45"],
+      "objective": "Publish the working MVP to Streamlit Community Cloud from the protected `main` branch.",
+      "requirements": [
+        "Configure deployment with entrypoint `app/main.py` and Python 3.12 compatibility.",
+        "Confirm relative paths resolve correctly for `data/influencers.csv` and serialized `models/` artifact.",
+        "Add the live deployed URL to `README.md`."
+      ],
+      "deliverables": [
+        "Live Streamlit Community Cloud URL",
+        "Updated `README.md` with deployment link"
+      ],
+      "acceptance_criteria": [
+        "App builds and loads publicly with zero deployment errors.",
+        "Dataset and ML model load cleanly on cold start.",
+        "Live URL is accessible and documented in `README.md`."
+      ]
+    },
+    {
+      "id": "ID-47",
+      "title": "Run final pre-submission MVP verification on deployed app (Joint)",
+      "assignee": "drititotla-ui",
+      "milestone": "Phase 3 — Deployment",
+      "labels": ["deployment", "testing", "integration", "priority:high"],
+      "dependencies": ["ID-46"],
+      "objective": "Perform a final sign-off walkthrough of the live deployed app and GitHub repository before the January 4 deadline. Joint check with `mailtopritika-ux`.",
+      "requirements": [
+        "Walk through all 7 workflow steps on the live URL (including simulated performance entry and reallocation).",
+        "Confirm synthetic/simulated disclosures, budget constraint enforcement, clean `main` branch, closed linked issues, and preserved contributor attribution.",
+        "Confirm zero open blocker bugs."
+      ],
+      "deliverables": [
+        "Final verification checklist posted as issue comment before closing"
+      ],
+      "acceptance_criteria": [
+        "Full 7-step demo passes on the live URL without errors.",
+        "Both developers confirm sign-off on the issue.",
+        "Repository README, issues, milestones, and commit attribution are accurate and complete."
+      ]
+    }
+  ]
+}
