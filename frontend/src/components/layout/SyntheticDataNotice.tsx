@@ -4,31 +4,82 @@ import { ChevronDown, FlaskConical, ShieldAlert } from "lucide-react";
 import { MOTION_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+export type DisclosureVariant =
+  | "dataset"
+  | "predictions"
+  | "optimization"
+  | "staged"
+  | "simulated";
+
 export interface SyntheticDataNoticeProps {
   compact?: boolean;
+  variant?: DisclosureVariant;
   className?: string;
 }
+
+interface DisclosureCopy {
+  readonly badge: string;
+  readonly title: string;
+  readonly summary: string;
+}
+
+const VARIANT_COPY: Record<DisclosureVariant, DisclosureCopy> = {
+  dataset: {
+    badge: "Synthetic Dataset",
+    title: "Synthetic creator data & illustrative planning",
+    summary:
+      "Influencer profiles and baseline metrics are synthetic (not real creator data). Downstream predictions and performance results are illustrative, not guaranteed.",
+  },
+  predictions: {
+    badge: "Synthetic · ML Estimates",
+    title: "ML predictions on synthetic creator profiles",
+    summary:
+      "Recommended creators come from a synthetic dataset, not real accounts. Predicted reach, engagement, and ROI are simulated estimates (never guaranteed outcomes).",
+  },
+  optimization: {
+    badge: "Illustrative Estimates",
+    title: "Budget allocations based on synthetic estimates",
+    summary:
+      "Spend plans optimize over synthetic creator profiles and modeled return estimates. Expected returns are illustrative only and not guaranteed in live campaigns.",
+  },
+  staged: {
+    badge: "Illustrative Rollout",
+    title: "Staged investment uses synthetic model priors",
+    summary:
+      "Stage tranches and gate thresholds rely on synthetic baseline data and modeled confidence. Actual campaign outcomes are not guaranteed.",
+  },
+  simulated: {
+    badge: "Simulated Results",
+    title: "Simulated performance & illustrative reallocation",
+    summary:
+      "Performance evaluations and demo metrics are simulated against synthetic creator priors. Reallocation outputs are illustrative planning aids, not guaranteed results.",
+  },
+};
 
 const DISCLOSURE_PRINCIPLES: readonly {
   readonly title: string;
   readonly detail: string;
 }[] = [
   {
-    title: "Synthetic dataset",
-    detail: "Creator profiles and baseline attributes come from synthetic records, not scraped Instagram data.",
+    title: "Synthetic creator data",
+    detail:
+      "Profiles, audience tiers, and baseline metrics are synthetic (not real creator data or scraped social accounts).",
   },
   {
-    title: "Estimated predictions",
-    detail: "Future ML ROI and engagement scores are statistical estimates — never guaranteed campaign outcomes.",
+    title: "Illustrative predictions",
+    detail:
+      "ML engagement, conversion, and ROI projections are statistical estimates for planning (never guaranteed outcomes).",
   },
   {
-    title: "Simulated results",
-    detail: "Demo performance entries will carry explicit simulated labels whenever used to test reallocation.",
+    title: "Simulated performance",
+    detail:
+      "Demo stage entries and reallocation comparisons are simulated and illustrative, clearly distinct from live campaign actuals.",
   },
 ] as const;
 
 export function SyntheticDataNotice({
   compact = false,
+  variant = "dataset",
   className,
 }: SyntheticDataNoticeProps) {
   const [expanded, setExpanded] = useState(false);
@@ -37,6 +88,7 @@ export function SyntheticDataNotice({
     return (
       <div
         role="note"
+        aria-label="Synthetic data notice"
         className={cn(
           "rounded-lg border border-info-border bg-info px-3 py-2.5 text-info-foreground shadow-[0_1px_2px_0_rgb(36_59_85/0.05)]",
           className
@@ -51,10 +103,10 @@ export function SyntheticDataNotice({
           </span>
           <div className="space-y-0.5">
             <p className="text-[11.5px] font-semibold leading-tight">
-              Synthetic Data Notice
+              Synthetic &amp; Simulated Data
             </p>
             <p className="text-[11px] leading-snug text-info-foreground/85">
-              Estimates use synthetic records — never guaranteed outcomes.
+              Not real creators. Predictions &amp; results are illustrative, not guaranteed.
             </p>
           </div>
         </div>
@@ -62,9 +114,12 @@ export function SyntheticDataNotice({
     );
   }
 
+  const copy = VARIANT_COPY[variant];
+
   return (
     <div
       role="note"
+      aria-label={copy.title}
       className={cn(
         "overflow-hidden rounded-xl border border-info-border border-l-[3px] border-l-info-accent bg-info text-info-foreground shadow-[0_2px_8px_-4px_rgb(36_59_85/0.1),inset_0_1px_0_0_rgb(255_255_255/0.7)]",
         className
@@ -83,15 +138,14 @@ export function SyntheticDataNotice({
           <div className="min-w-0 space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-[13px] font-semibold leading-snug">
-                Synthetic-data disclosure
+                {copy.title}
               </p>
               <span className="rounded-full border border-info-border bg-white/80 px-2 py-px text-[10px] font-semibold uppercase tracking-[0.06em] text-info-foreground/90">
-                Placeholder · Issue #13
+                {copy.badge}
               </span>
             </div>
             <p className="text-[12.5px] leading-relaxed text-info-foreground/90">
-              Upcoming predictions, creator metrics, and simulated results will be
-              honestly labeled as synthetic — never guaranteed real-world outcomes.
+              {copy.summary}
             </p>
           </div>
         </div>

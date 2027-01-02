@@ -1,17 +1,29 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
-import { SyntheticDataNotice } from "@/components/layout/SyntheticDataNotice";
+import {
+  type DisclosureVariant,
+  SyntheticDataNotice,
+} from "@/components/layout/SyntheticDataNotice";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { WORKFLOW_ROUTES } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+
+const STEP_DISCLOSURE_VARIANT: Record<number, DisclosureVariant> = {
+  1: "dataset",
+  2: "predictions",
+  3: "optimization",
+  4: "staged",
+  5: "simulated",
+};
 
 export interface PageContainerProps {
   step: number;
   title: string;
   description: string;
   plannedIssue: string;
+  disclosureVariant?: DisclosureVariant;
   showStandardHeader?: boolean;
   children: ReactNode;
 }
@@ -21,9 +33,12 @@ export function PageContainer({
   title,
   description,
   plannedIssue,
+  disclosureVariant,
   showStandardHeader = true,
   children,
 }: PageContainerProps) {
+  const resolvedDisclosureVariant: DisclosureVariant =
+    disclosureVariant ?? STEP_DISCLOSURE_VARIANT[step] ?? "dataset";
   const currentIndex = WORKFLOW_ROUTES.findIndex((item) => item.step === step);
   const currentRoute = currentIndex >= 0 ? WORKFLOW_ROUTES[currentIndex] : null;
   const previousRoute = currentIndex > 0 ? WORKFLOW_ROUTES[currentIndex - 1] : null;
@@ -62,8 +77,8 @@ export function PageContainer({
         </div>
       )}
 
-      {/* Prominent, Interactive Synthetic Data Disclosure */}
-      <SyntheticDataNotice />
+      {/* Contextual Synthetic & Simulated Data Disclosure */}
+      <SyntheticDataNotice variant={resolvedDisclosureVariant} />
 
       {/* Page Body */}
       <div className="space-y-6">{children}</div>
