@@ -1,0 +1,61 @@
+import {
+  ClipboardList,
+  Layers,
+  PieChart,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import type { WorkflowRouteItem } from "@/types/navigation";
+
+export const WORKFLOW_ROUTES: readonly WorkflowRouteItem[] = [
+  {
+    path: "/",
+    step: 1,
+    stepCode: "01",
+    eyebrow: "Campaign Setup",
+    label: "Campaign Brief",
+    shortDescription: "Goals, budget & guardrails",
+    icon: ClipboardList,
+    plannedIssue: "Issue #14",
+  },
+  {
+    path: "/recommendations",
+    step: 2,
+    stepCode: "02",
+    eyebrow: "Creator Discovery",
+    label: "Recommendations",
+    shortDescription: "Ranked shortlist & rationale",
+    icon: Users,
+    plannedIssue: "Issue #32",
+  },
+  {
+    path: "/budget",
+    step: 3,
+    stepCode: "03",
+    eyebrow: "Optimization",
+    label: "Budget Plan",
+    shortDescription: "Constrained allocation",
+    icon: PieChart,
+    plannedIssue: "Issue #34",
+  },
+  {
+    path: "/stages",
+    step: 4,
+    stepCode: "04",
+    eyebrow: "Paced Rollout",
+    label: "Staged Investment",
+    shortDescription: "Adaptive 20 / 30 / 50 plan",
+    icon: Layers,
+    plannedIssue: "Issue #36",
+  },
+  {
+    path: "/performance",
+    step: 5,
+    stepCode: "05",
+    eyebrow: "Feedback Loop",
+    label: "Performance",
+    shortDescription: "KPIs & reallocation",
+    icon: TrendingUp,
+    plannedIssue: "Issue #37",
+  },
+] as const;
