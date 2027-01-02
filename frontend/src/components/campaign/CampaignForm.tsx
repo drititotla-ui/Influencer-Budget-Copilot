@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  AlertCircle,
   ArrowRight,
   Calendar,
   Check,
@@ -23,22 +24,24 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { MOTION_EASE, NAV_INDICATOR_SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import {
+  MAX_AUDIENCE_AGE,
+  MAX_CAMPAIGN_NAME_LENGTH,
+  MAX_DURATION_WEEKS,
+  MIN_AUDIENCE_AGE,
+  MIN_DURATION_WEEKS,
+  VALID_CAMPAIGN_CATEGORIES,
+  VALID_CREATOR_CATEGORIES,
+  validateCampaignField,
+  validateCampaignForm,
+  type CampaignFieldKey,
+  type CampaignValidationErrors,
+} from "@/lib/validation";
 import type {
   CampaignFormValues,
   CampaignObjective,
   SocialPlatform,
 } from "@/types/campaign";
-
-const CAMPAIGN_CATEGORIES: readonly string[] = [
-  "Beauty & Skincare",
-  "Fashion & Lifestyle",
-  "Fitness & Wellness",
-  "Tech & Gadgets",
-  "Food & Beverage",
-  "Personal Finance",
-  "Education & Career",
-  "Travel & Hospitality",
-] as const;
 
 const OBJECTIVE_OPTIONS: readonly {
   readonly value: CampaignObjective;
@@ -76,17 +79,6 @@ const PLATFORM_OPTIONS: readonly {
   { value: "multi_platform", label: "Multi-platform" },
 ] as const;
 
-const CREATOR_CATEGORY_OPTIONS: readonly string[] = [
-  "Beauty & Skincare",
-  "Fashion & Lifestyle",
-  "Tech & Gadgets",
-  "Fitness & Wellness",
-  "Food & Beverage",
-  "Personal Finance",
-  "Education",
-  "Travel",
-] as const;
-
 const DURATION_PRESETS: readonly number[] = [2, 4, 6, 8, 12] as const;
 
 const LOCATION_PRESETS: readonly string[] = [
@@ -109,6 +101,22 @@ const INITIAL_VALUES: CampaignFormValues = {
   durationWeeks: "6",
 };
 
+const FIELD_ELEMENT_IDS: Record<CampaignFieldKey, string> = {
+  campaignName: "campaign-name",
+  campaignCategory: "campaign-category",
+  objective: "campaign-objective-group",
+  totalBudgetInr: "total-budget-inr",
+  durationWeeks: "duration-weeks",
+  audienceAgeMin: "audience-age-min",
+  audienceAgeMax: "audience-age-max",
+  audienceLocation: "audience-location",
+  preferredPlatform: "preferred-platform-group",
+  creatorCategories: "creator-categories-group",
+};
+
+const ERROR_INPUT_CLASS =
+  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20";
+
 function formatInrPreview(rawValue: string): string | null {
   const numeric = Number(rawValue);
   if (!rawValue.trim() || !Number.isFinite(numeric) || numeric <= 0) {
@@ -121,9 +129,27 @@ function formatInrPreview(rawValue: string): string | null {
   }).format(numeric);
 }
 
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) {
+    return null;
+  }
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="flex items-center gap-1.5 text-xs font-medium text-destructive"
+    >
+      <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+      <span>{message}</span>
+    </p>
+  );
+}
+
 export function CampaignForm() {
   const [values, setValues] = useState<CampaignFormValues>(INITIAL_VALUES);
+  const [errors, setErrors] = useState<CampaignValidationErrors>({});
   const [submittedNotice, setSubmittedNotice] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const formattedBudget = formatInrPreview(values.totalBudgetInr);
   const durationNum = Number(values.durationWeeks);
@@ -132,36 +158,98 @@ export function CampaignForm() {
   const hasValidAgeOrder =
     values.audienceAgeMin.trim() !== "" &&
     values.audienceAgeMax.trim() !== "" &&
+    Number.isInteger(ageMinNum) &&
+    Number.isInteger(ageMaxNum) &&
+    ageMinNum >= MIN_AUDIENCE_AGE &&
+    ageMaxNum <= MAX_AUDIENCE_AGE &&
     ageMinNum <= ageMaxNum;
+
+  const errorCount = Object.keys(errors).length;
+
+  const syncFieldError = (
+    field: CampaignFieldKey,
+    nextValues: CampaignFormValues
+  ) => {
+    setErrors((prev) => {
+      const nextErrors = { ...prev };
+      const fieldsToCheck: CampaignFieldKey[] =
+        field === "audienceAgeMin" || field === "audienceAgeMax"
+          ? ["audienceAgeMin", "audienceAgeMax"]
+          : [field];
+
+      for (const key of fieldsToCheck) {
+        if (prev[key] !== undefined) {
+          const msg = validateCampaignField(key, nextValues);
+          if (msg) {
+            nextErrors[key] = msg;
+          } else {
+            delete nextErrors[key];
+          }
+        }
+      }
+      return nextErrors;
+    });
+  };
 
   const updateField = <K extends keyof CampaignFormValues>(
     key: K,
     nextValue: CampaignFormValues[K]
   ) => {
     setSubmittedNotice(false);
-    setValues((prev) => ({ ...prev, [key]: nextValue }));
+    const nextValues = { ...values, [key]: nextValue };
+    setValues(nextValues);
+    syncFieldError(key, nextValues);
   };
 
   const toggleCreatorCategory = (category: string) => {
     setSubmittedNotice(false);
-    setValues((prev) => {
-      const exists = prev.creatorCategories.includes(category);
-      return {
-        ...prev,
-        creatorCategories: exists
-          ? prev.creatorCategories.filter((item) => item !== category)
-          : [...prev.creatorCategories, category],
-      };
-    });
+    const exists = values.creatorCategories.includes(category);
+    const nextCategories = exists
+      ? values.creatorCategories.filter((item) => item !== category)
+      : [...values.creatorCategories, category];
+    const nextValues = { ...values, creatorCategories: nextCategories };
+    setValues(nextValues);
+    syncFieldError("creatorCategories", nextValues);
   };
 
   const handleReset = () => {
     setValues(INITIAL_VALUES);
+    setErrors({});
     setSubmittedNotice(false);
+  };
+
+  const focusFirstInvalidField = (firstField: CampaignFieldKey) => {
+    const targetId = FIELD_ELEMENT_IDS[firstField];
+    const element =
+      formRef.current?.querySelector<HTMLElement>(`#${targetId}`) ??
+      document.getElementById(targetId);
+
+    if (!element) {
+      return;
+    }
+
+    element.scrollIntoView({ behavior: "smooth", block: "center" });
+    const focusTarget =
+      element.matches("input, select, button, textarea")
+        ? element
+        : element.querySelector<HTMLElement>("button, input, select");
+    focusTarget?.focus({ preventScroll: true });
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const result = validateCampaignForm(values);
+
+    if (!result.isValid) {
+      setErrors(result.errors);
+      setSubmittedNotice(false);
+      if (result.firstErrorField) {
+        focusFirstInvalidField(result.firstErrorField);
+      }
+      return;
+    }
+
+    setErrors({});
     setSubmittedNotice(true);
   };
 
@@ -177,14 +265,19 @@ export function CampaignForm() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="lavender">Issue #14</Badge>
+          <Badge variant="lavender">Issue #14 &amp; #15</Badge>
           <span className="hidden text-[11px] font-medium text-muted-foreground sm:inline">
-            Currency: INR (₹)
+            Currency: INR
           </span>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="divide-y divide-border-subtle">
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        noValidate
+        className="divide-y divide-border-subtle"
+      >
         {/* Section 1: Identity & Objective */}
         <section
           aria-labelledby="section-identity"
@@ -215,12 +308,21 @@ export function CampaignForm() {
               <Input
                 id="campaign-name"
                 name="campaignName"
-                required
-                maxLength={80}
+                maxLength={MAX_CAMPAIGN_NAME_LENGTH}
                 value={values.campaignName}
                 onChange={(e) => updateField("campaignName", e.target.value)}
                 placeholder="e.g., Monsoon Skincare Launch"
-                aria-describedby="campaign-name-hint"
+                aria-invalid={Boolean(errors.campaignName)}
+                aria-describedby={
+                  errors.campaignName
+                    ? "campaign-name-error campaign-name-hint"
+                    : "campaign-name-hint"
+                }
+                className={errors.campaignName ? ERROR_INPUT_CLASS : undefined}
+              />
+              <FieldError
+                id="campaign-name-error"
+                message={errors.campaignName}
               />
               <div
                 id="campaign-name-hint"
@@ -228,7 +330,7 @@ export function CampaignForm() {
               >
                 <span>Used to label your plan across workflow steps.</span>
                 <span className="tabular-nums">
-                  {values.campaignName.length}/80
+                  {values.campaignName.length}/{MAX_CAMPAIGN_NAME_LENGTH}
                 </span>
               </div>
             </div>
@@ -242,13 +344,22 @@ export function CampaignForm() {
                 name="campaignCategory"
                 value={values.campaignCategory}
                 onChange={(e) => updateField("campaignCategory", e.target.value)}
+                aria-invalid={Boolean(errors.campaignCategory)}
+                aria-describedby={
+                  errors.campaignCategory ? "campaign-category-error" : undefined
+                }
+                className={errors.campaignCategory ? ERROR_INPUT_CLASS : undefined}
               >
-                {CAMPAIGN_CATEGORIES.map((category) => (
+                {VALID_CAMPAIGN_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
                     {category}
                   </option>
                 ))}
               </Select>
+              <FieldError
+                id="campaign-category-error"
+                message={errors.campaignCategory}
+              />
               <p className="text-[11px] text-muted-foreground">
                 Primary product or brand vertical for campaign context.
               </p>
@@ -259,8 +370,13 @@ export function CampaignForm() {
           <div className="space-y-2">
             <Label required>Campaign objective</Label>
             <div
+              id="campaign-objective-group"
               role="radiogroup"
               aria-label="Campaign objective"
+              aria-invalid={Boolean(errors.objective)}
+              aria-describedby={
+                errors.objective ? "campaign-objective-error" : undefined
+              }
               className="grid gap-3 sm:grid-cols-3"
             >
               {OBJECTIVE_OPTIONS.map((option) => {
@@ -313,6 +429,10 @@ export function CampaignForm() {
                 );
               })}
             </div>
+            <FieldError
+              id="campaign-objective-error"
+              message={errors.objective}
+            />
           </div>
         </section>
 
@@ -351,14 +471,25 @@ export function CampaignForm() {
                   type="number"
                   min={1}
                   step={1000}
-                  required
                   value={values.totalBudgetInr}
                   onChange={(e) => updateField("totalBudgetInr", e.target.value)}
                   placeholder="250000"
-                  className="pl-11 tabular-nums"
-                  aria-describedby="budget-inr-feedback"
+                  aria-invalid={Boolean(errors.totalBudgetInr)}
+                  aria-describedby={
+                    errors.totalBudgetInr
+                      ? "total-budget-error budget-inr-feedback"
+                      : "budget-inr-feedback"
+                  }
+                  className={cn(
+                    "pl-11 tabular-nums",
+                    errors.totalBudgetInr && ERROR_INPUT_CLASS
+                  )}
                 />
               </div>
+              <FieldError
+                id="total-budget-error"
+                message={errors.totalBudgetInr}
+              />
               <p
                 id="budget-inr-feedback"
                 className="text-[11px] text-muted-foreground"
@@ -391,15 +522,25 @@ export function CampaignForm() {
                   id="duration-weeks"
                   name="durationWeeks"
                   type="number"
-                  min={1}
-                  max={52}
-                  required
+                  min={MIN_DURATION_WEEKS}
+                  max={MAX_DURATION_WEEKS}
                   value={values.durationWeeks}
                   onChange={(e) => updateField("durationWeeks", e.target.value)}
                   placeholder="6"
-                  className="pl-11 tabular-nums"
+                  aria-invalid={Boolean(errors.durationWeeks)}
+                  aria-describedby={
+                    errors.durationWeeks ? "duration-weeks-error" : undefined
+                  }
+                  className={cn(
+                    "pl-11 tabular-nums",
+                    errors.durationWeeks && ERROR_INPUT_CLASS
+                  )}
                 />
               </div>
+              <FieldError
+                id="duration-weeks-error"
+                message={errors.durationWeeks}
+              />
 
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {DURATION_PRESETS.map((weeks) => {
@@ -452,14 +593,20 @@ export function CampaignForm() {
                   id="audience-age-min"
                   name="audienceAgeMin"
                   type="number"
-                  min={13}
-                  max={80}
-                  required
+                  min={MIN_AUDIENCE_AGE}
+                  max={MAX_AUDIENCE_AGE}
                   aria-label="Minimum target age"
+                  aria-invalid={Boolean(errors.audienceAgeMin)}
+                  aria-describedby={
+                    errors.audienceAgeMin ? "audience-age-error" : undefined
+                  }
                   value={values.audienceAgeMin}
                   onChange={(e) => updateField("audienceAgeMin", e.target.value)}
                   placeholder="18"
-                  className="tabular-nums"
+                  className={cn(
+                    "tabular-nums",
+                    errors.audienceAgeMin && ERROR_INPUT_CLASS
+                  )}
                 />
                 <span className="text-xs font-medium text-muted-foreground">
                   to
@@ -468,26 +615,36 @@ export function CampaignForm() {
                   id="audience-age-max"
                   name="audienceAgeMax"
                   type="number"
-                  min={13}
-                  max={80}
-                  required
+                  min={MIN_AUDIENCE_AGE}
+                  max={MAX_AUDIENCE_AGE}
                   aria-label="Maximum target age"
+                  aria-invalid={Boolean(errors.audienceAgeMax)}
+                  aria-describedby={
+                    errors.audienceAgeMax ? "audience-age-error" : undefined
+                  }
                   value={values.audienceAgeMax}
                   onChange={(e) => updateField("audienceAgeMax", e.target.value)}
                   placeholder="34"
-                  className="tabular-nums"
+                  className={cn(
+                    "tabular-nums",
+                    errors.audienceAgeMax && ERROR_INPUT_CLASS
+                  )}
                 />
               </div>
+              <FieldError
+                id="audience-age-error"
+                message={errors.audienceAgeMin ?? errors.audienceAgeMax}
+              />
               <p className="text-[11px] text-muted-foreground">
                 {hasValidAgeOrder ? (
                   <>
                     Selected bracket:{" "}
                     <span className="font-medium text-foreground tabular-nums">
-                      {ageMinNum}–{ageMaxNum} years
+                      {ageMinNum} to {ageMaxNum} years
                     </span>
                   </>
                 ) : (
-                  "Enter minimum and maximum audience ages."
+                  "Supported range: 13-80 years (minimum <= maximum)."
                 )}
               </p>
             </div>
@@ -507,15 +664,25 @@ export function CampaignForm() {
                 <Input
                   id="audience-location"
                   name="audienceLocation"
-                  required
                   value={values.audienceLocation}
                   onChange={(e) =>
                     updateField("audienceLocation", e.target.value)
                   }
                   placeholder="e.g., Pan-India or Mumbai & Delhi NCR"
-                  className="pl-11"
+                  aria-invalid={Boolean(errors.audienceLocation)}
+                  aria-describedby={
+                    errors.audienceLocation ? "audience-location-error" : undefined
+                  }
+                  className={cn(
+                    "pl-11",
+                    errors.audienceLocation && ERROR_INPUT_CLASS
+                  )}
                 />
               </div>
+              <FieldError
+                id="audience-location-error"
+                message={errors.audienceLocation}
+              />
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {LOCATION_PRESETS.map((loc) => {
                   const isActive = values.audienceLocation === loc;
@@ -544,8 +711,13 @@ export function CampaignForm() {
           <div className="space-y-2">
             <Label required>Preferred social platform</Label>
             <div
+              id="preferred-platform-group"
               role="radiogroup"
               aria-label="Preferred social platform"
+              aria-invalid={Boolean(errors.preferredPlatform)}
+              aria-describedby={
+                errors.preferredPlatform ? "preferred-platform-error" : undefined
+              }
               className="flex flex-wrap gap-2"
             >
               {PLATFORM_OPTIONS.map((platform) => {
@@ -573,20 +745,34 @@ export function CampaignForm() {
                 );
               })}
             </div>
+            <FieldError
+              id="preferred-platform-error"
+              message={errors.preferredPlatform}
+            />
           </div>
 
           {/* Creator Categories */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label>Creator categories</Label>
+              <Label required>Creator categories</Label>
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground tabular-nums">
                 <Users className="size-3 text-primary" aria-hidden="true" />
                 {values.creatorCategories.length} selected
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {CREATOR_CATEGORY_OPTIONS.map((category) => {
+            <div
+              id="creator-categories-group"
+              aria-invalid={Boolean(errors.creatorCategories)}
+              aria-describedby={
+                errors.creatorCategories ? "creator-categories-error" : undefined
+              }
+              className={cn(
+                "flex flex-wrap gap-2 rounded-xl p-1 -m-1 transition-colors",
+                errors.creatorCategories && "ring-1 ring-destructive/50"
+              )}
+            >
+              {VALID_CREATOR_CATEGORIES.map((category) => {
                 const isSelected = values.creatorCategories.includes(category);
                 return (
                   <motion.button
@@ -610,6 +796,10 @@ export function CampaignForm() {
                 );
               })}
             </div>
+            <FieldError
+              id="creator-categories-error"
+              message={errors.creatorCategories}
+            />
             <p className="text-[11px] text-muted-foreground">
               Select one or more creator niches to match against the synthetic influencer pool.
             </p>
@@ -618,9 +808,35 @@ export function CampaignForm() {
 
         {/* Form Submission Feedback & Prominent CTA */}
         <div className="space-y-4 bg-lavender-muted/45 p-5 sm:p-6">
-          <AnimatePresence>
-            {submittedNotice && (
+          <AnimatePresence mode="wait">
+            {errorCount > 0 && (
               <motion.div
+                key="validation-summary"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: MOTION_EASE }}
+                role="alert"
+                className="flex items-start gap-2.5 rounded-lg border border-destructive/35 bg-destructive/8 px-3.5 py-3 text-xs leading-relaxed text-destructive"
+              >
+                <AlertCircle
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <p>
+                  <span className="font-semibold">
+                    {errorCount === 1
+                      ? "1 field needs attention."
+                      : `${errorCount} fields need attention.`}
+                  </span>{" "}
+                  Please fix the highlighted inputs above before proceeding.
+                </p>
+              </motion.div>
+            )}
+
+            {errorCount === 0 && submittedNotice && (
+              <motion.div
+                key="submitted-notice"
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
@@ -633,9 +849,9 @@ export function CampaignForm() {
                   aria-hidden="true"
                 />
                 <p>
-                  <span className="font-semibold">Form inputs captured locally.</span>{" "}
-                  Guardrail validation (Issue #15), browser state persistence (Issue #16),
-                  and live recommendation analysis (Issue #39) will connect to this CTA.
+                  <span className="font-semibold">Campaign brief validated.</span>{" "}
+                  Browser state persistence (Issue #16) and live recommendation
+                  analysis (Issue #39) will connect to this CTA.
                 </p>
               </motion.div>
             )}
