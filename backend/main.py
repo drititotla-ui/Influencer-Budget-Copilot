@@ -566,259 +566,113 @@ def evaluate_performance(request: PerformanceRequest):
 
         # Validate against the authoritative reconstructed plan
 
-        if request.plan_context is None and request.stage > 1:
-            raise ValueError(
-                "Active plan context is required for later stages."
-            )
 
-        if request.plan_context is not None:
+        context = request.plan_context
 
-            context = request.plan_context
+        if len(context.completed_stages) != request.stage - 1:
+            raise ValueError("Invalid completed stage history.")
 
-            if len(context.completed_stages) != request.stage - 1:
-                raise ValueError("Invalid completed stage history.")
+        if request.goal != context.campaign.goal:
+            raise ValueError("Campaign objective mismatch.")
 
-            if request.goal != context.campaign.goal:
-                raise ValueError("Campaign objective mismatch.")
+        if not math.isclose(
+            request.total_budget,
+            context.campaign.total_budget,
+            abs_tol=0.01,
+            rel_tol=0
+        ):
+            raise ValueError("Campaign budget mismatch.")
 
-            if not math.isclose(
-                request.total_budget,
-                context.campaign.total_budget,
-                abs_tol=0.01,
-                rel_tol=0
-            ):
-                raise ValueError("Campaign budget mismatch.")
-
-            active_plan, predictions, history, previous = (
-                replay_active_plan(
-                    campaign=context.campaign.model_dump(),
-                    completed_stages=[
-                        stage.model_dump(exclude_none=True)
-                        for stage in context.completed_stages
-                    ],
-                    selected_influencer_ids=context.selected_influencer_ids,
-                    allow_repeat=context.allow_repeat,
-                    profiles=app.state.profiles,
-                    bundle=app.state.model_bundle
-                )
-            )
-
-            expected_spent = (
-                history[-1]["cumulative_spent"]
-                if history else 0
-            )
-
-            if not math.isclose(
-                request.prior_cumulative_spent,
-                expected_spent,
-                abs_tol=0.01,
-                rel_tol=0
-            ):
-                raise ValueError("Cumulative expenditure mismatch.")
-
-            stage = next(
-                (
-                    row for row in active_plan["stages"]
-                    if row["stage"] == request.stage
-                ),
-                None
-            )
-
-            if stage is None:
-                raise ValueError("Stage is not in the active plan.")
-
-            expected = {
-                row["influencer_id"]: row["budget"]
-                for row in stage["allocations"]
-            }
-
-            for entry in request.entries:
-
-                if entry.influencer_id not in expected:
-                    raise ValueError(
-                        "Influencer is not allocated to the active stage."
-                    )
-
-                if not math.isclose(
-                    entry.planned_spend,
-                    expected[entry.influencer_id],
-                    abs_tol=0.01,
-                    rel_tol=0
-                ):
-                    raise ValueError(
-                        "Planned spending does not match the active plan."
-                    )
-
-            result = evaluate_extended(
-                plan=active_plan,
-                selected=predictions,
-                stage_number=request.stage,
-                entries=[
-                    entry.model_dump(exclude_none=True)
-                    for entry in request.entries
+        active_plan, predictions, history, previous = (
+            replay_active_plan(
+                campaign=context.campaign.model_dump(),
+                completed_stages=[
+                    stage.model_dump(exclude_none=True)
+                    for stage in context.completed_stages
                 ],
-                prior_cumulative_spent=expected_spent,
-                is_simulated=request.is_simulated
+                selected_influencer_ids=context.selected_influencer_ids,
+                allow_repeat=context.allow_repeat,
+                profiles=app.state.profiles,
+                bundle=app.state.model_bundle
             )
+        )
 
-            if request.has_next_stage != result["has_next_stage"]:
-                raise ValueError("Next stage status mismatch.")
+        expected_spent = (
+            history[-1]["cumulative_spent"]
+            if history else 0
+        )
 
-            for key in ["actual", "predicted"]:
-                result[key]["revenue"] = round(
-                    result[key]["revenue"], 2
-                )
+        if not math.isclose(
+            request.prior_cumulative_spent,
+            expected_spent,
+            abs_tol=0.01,
+            rel_tol=0
+        ):
+            raise ValueError("Cumulative expenditure mismatch.")
 
-            if (
-                result["stage_decision"] == "advance"
-                and not result["has_next_stage"]
-            ):
-                result["rationale"] += (
-                    " This is the final planned stage."
-                )
+        stage = next(
+            (
+                row for row in active_plan["stages"]
+                if row["stage"] == request.stage
+            ),
+            None
+        )
 
-            return result
+        if stage is None:
+            raise ValueError("Stage is not in the active plan.")
 
-        # 2. Identify submitted influencers
-
-        requested_ids = {
-            entry.influencer_id
-            for entry in request.entries
+        expected = {
+            row["influencer_id"]: row["budget"]
+            for row in stage["allocations"]
         }
-
-        profiles = app.state.profiles
-
-        known_ids = set(profiles["influencer_id"])
-
-        unknown_ids = requested_ids - known_ids
-
-        if unknown_ids:
-
-            return api_error(
-                422,
-                "VALIDATION_ERROR",
-                "Unknown influencer IDs.",
-                {
-                    "unknown_ids": sorted(unknown_ids)
-                }
-            )
-
-        # 3. Obtain predictions from the backend model
-
-        selected_profiles = profiles[
-            profiles["influencer_id"].isin(
-                requested_ids
-            )
-        ].copy()
-
-        selected = predict_extended_performance(
-            influencers=selected_profiles,
-            bundle=app.state.model_bundle
-        )
-
-        indexed_profiles = selected.set_index(
-            "influencer_id"
-        )
-
-        # 4. Reconstruct the current stage allocations
-
-        allocations = []
 
         for entry in request.entries:
 
-            creator = indexed_profiles.loc[
-                entry.influencer_id
-            ]
-
-            expected_cost = float(
-                creator["promotion_cost"]
-            )
+            if entry.influencer_id not in expected:
+                raise ValueError(
+                    "Influencer is not allocated to the active stage."
+                )
 
             if not math.isclose(
                 entry.planned_spend,
-                expected_cost,
+                expected[entry.influencer_id],
                 abs_tol=0.01,
                 rel_tol=0
             ):
-
                 raise ValueError(
-                    f"Planned spend does not match "
-                    f"the collaboration cost for "
-                    f"{entry.influencer_id}."
+                    "Planned spending does not match the active plan."
                 )
 
-            allocations.append({
-                "influencer_id": entry.influencer_id,
-                "budget": entry.planned_spend
-            })
-
-        stage_budget = sum(
-            row["budget"]
-            for row in allocations
-        )
-
-        plan = {
-            "total_budget": request.total_budget,
-
-            "goal": request.goal,
-
-            "stages": [
-                {
-                    "stage": request.stage,
-                    "budget": stage_budget,
-                    "allocations": allocations
-                }
-            ]
-        }
-
-        # 5. Convert validated entries to dictionaries
-
-        entries = [
-            entry.model_dump(exclude_none=True)
-            for entry in request.entries
-        ]
-
-        # 6. Evaluate the current investment stage
-
         result = evaluate_extended(
-            plan=plan,
-            selected=selected,
+            plan=active_plan,
+            selected=predictions,
             stage_number=request.stage,
-            entries=entries,
-            prior_cumulative_spent=(
-                request.prior_cumulative_spent
-            ),
+            entries=[
+                entry.model_dump(exclude_none=True)
+                for entry in request.entries
+            ],
+            prior_cumulative_spent=expected_spent,
             is_simulated=request.is_simulated
         )
 
-        # The frontend supplies whether its original
-        # investment plan contains another stage.
+        if request.has_next_stage != result["has_next_stage"]:
+            raise ValueError("Next stage status mismatch.")
 
-        result["has_next_stage"] = (
-            request.has_next_stage
-        )
-
-        # 7. Round monetary response values
-
-        result["actual"]["revenue"] = round(
-            result["actual"]["revenue"], 2
-        )
-
-        result["predicted"]["revenue"] = round(
-            result["predicted"]["revenue"], 2
-        )
+        for key in ["actual", "predicted"]:
+            result[key]["revenue"] = round(
+                result[key]["revenue"], 2
+            )
 
         if (
             result["stage_decision"] == "advance"
             and not result["has_next_stage"]
         ):
-
             result["rationale"] += (
-                " This is the final planned stage; "
-                "no further stage is scheduled."
+                " This is the final planned stage."
             )
 
         return result
+
 
     except ValueError as error:
 

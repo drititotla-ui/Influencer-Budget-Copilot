@@ -266,6 +266,12 @@ for name, factor, expected_decision in scenarios:
             "prior_cumulative_spent": 0,
             "is_simulated": True,
             "has_next_stage": True,
+            "plan_context": {
+                "campaign": campaign,
+                "selected_influencer_ids": [],
+                "completed_stages": [],
+                "allow_repeat": True
+            },
             "entries": entries
         }
     )

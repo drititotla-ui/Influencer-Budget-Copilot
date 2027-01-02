@@ -115,9 +115,9 @@ See [OptimizationRequest](#optimizationrequest), [OptimizationResponse](#optimiz
 
 A performance entry contains an ID and original planned spend from the **current active stage**, actual spend, actual impressions, actual engagements, actual conversions, actual revenue, and optional nullable actual views. The backend computes predicted and actual KPIs; do not send predicted ROI or predicted engagement rate as entry fields.
 
-The `plan_context` schema is optional/nullable, but runtime validation requires it for stages 2 and 3. Always send it from the frontend, including stage 1 with empty history. It carries the original campaign, original selected influencer IDs, the previously completed stages (at most two), and `allow_repeat` (default true). History must contain the submitted entries for those earlier stages, not their evaluation responses.
+The `plan_context` field is required and non-null for all three stages. Stage 1 must submit an empty completed_stages history. Every performance submission is validated against the reconstructed active investment plan. It carries the original campaign, original selected influencer IDs, the previously completed stages (at most two), and `allow_repeat` (default true). History must contain the submitted entries for those earlier stages, not their evaluation responses.
 
-`prior_cumulative_spent` must be the previous successful evaluation's cumulative spend, zero for stage 1. Derive `has_next_stage` from the current active plan, not a hard-coded assumption. Current entries must match the stage's assigned influencer IDs and planned budgets. The passing tests confirm that missing stage-2 context, an altered planned budget and an unauthorized ID each yield HTTP 422. Backend replay also requires sequential history; do not advance past a hold/pause decision.
+`prior_cumulative_spent` must be the previous successful evaluation's cumulative spend, zero for stage 1. Derive `has_next_stage` from the current active plan, not a hard-coded assumption. Current entries must match the stage's assigned influencer IDs and planned budgets. The passing tests confirm that missing context, an altered planned budget and an unauthorized ID each yield HTTP 422 in both Stages 1 and 2. Backend replay also requires sequential history; do not advance past a hold/pause decision.
 
 The response includes stage-level `predicted`, `actual`, `predicted_kpis`, `actual_kpis`, `goal_achievement`, spend totals, `stage_decision`, `rationale` and individual `evaluations`. ROI/ROAS and engagement variance are returned metrics, not fields to resubmit as original entries. Gate logic is goal-specific: awareness uses impressions, engagement uses engagements, conversions uses conversions. Use the returned decision rather than reconstructing gate thresholds in the UI.
 
@@ -258,6 +258,8 @@ Both scripts include end-to-end smoke coverage. The reported test outputs verify
 | 1 | 9,500 | 40,500 | 40,000 | 500 | 2, 3 |
 | 2 | 24,500 | 25,500 | 25,500 | 0 | 3 |
 | 3 | 50,000 | 0 | 0 | 0 | None |
+
+The updated regression test also confirms that Stage 1 reallocation replaces INF035 with INF028 in Stage 2. INF028 is accepted with its revised allocation of INR 3500 and rejected with an incorrect allocation. INF028 was already present elsewhere in the original campaign plan.
 
 Before joint sign-off, verify frontend types and Issue #16 state against the following schema reference, test the browser's actual API base URL/CORS configuration, confirm live health/error payloads, and perform full-stack tests. Regenerate this schema snapshot if the backend changes. This document does not itself close either issue or merge PR #65.
 
@@ -455,7 +457,7 @@ Unknown properties are rejected.
 | `prior_cumulative_spent` | number | No | min 0; default `0` |
 | `is_simulated` | boolean | Yes | — |
 | `has_next_stage` | boolean | Yes | — |
-| `plan_context` | [PerformancePlanContext](#performanceplancontext) / null | No | — |
+| `plan_context` | [PerformancePlanContext](#performanceplancontext) | Yes | — |
 | `entries` | array of [PerformanceEntry](#performanceentry) | Yes | min items 1 |
 
 ### PerformancePlanContext

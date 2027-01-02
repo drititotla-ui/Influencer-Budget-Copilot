@@ -186,6 +186,12 @@ zero_result = smoke.call_api(
         "prior_cumulative_spent": 0,
         "is_simulated": True,
         "has_next_stage": True,
+        "plan_context": {
+            "campaign": smoke.campaign,
+            "selected_influencer_ids": [],
+            "completed_stages": [],
+            "allow_repeat": True
+        },
         "entries": zero_entries
     }
 )

@@ -16,6 +16,19 @@ original_plan = smoke.optimization["staged_plan"]
 
 active_plan = original_plan
 
+original_stage2_ids = {
+    row["influencer_id"]
+    for stage in original_plan["stages"]
+    if stage["stage"] == 2
+    for row in stage["allocations"]
+}
+
+original_campaign_ids = {
+    row["influencer_id"]
+    for stage in original_plan["stages"]
+    for row in stage["allocations"]
+}
+
 profiles = predict_extended_performance()
 
 history = []
@@ -69,9 +82,45 @@ for stage_number in [1, 2, 3]:
         "plan_context": context
     }
 
-    # Test invalid submissions during Stage 2
+    # Explicitly verify a newly introduced Stage 2 influencer
+
+    target_index = 0
+    new_influencer_id = None
 
     if stage_number == 2:
+
+        new_ids = set(budgets) - original_stage2_ids
+
+        assert new_ids, (
+            "Regression scenario did not introduce "
+            "a different Stage 2 influencer."
+        )
+
+        entirely_new_ids = new_ids - original_campaign_ids
+
+        new_influencer_id = sorted(
+            entirely_new_ids or new_ids
+        )[0]
+
+        target_index = next(
+            i for i, entry in enumerate(entries)
+            if entry["influencer_id"] == new_influencer_id
+        )
+
+        print("\nOriginal Stage 2 influencers:",
+              sorted(original_stage2_ids))
+        print("Revised Stage 2 influencers:", sorted(budgets))
+        print("New Stage 2 influencer:", new_influencer_id)
+        print("New to entire original plan:",
+              new_influencer_id not in original_campaign_ids)
+        print("Revised allocation:",
+              budgets[new_influencer_id])
+
+    # Test invalid submissions during Stages 1 and 2
+
+    if stage_number in (1, 2):
+
+        print(f"\nSTAGE {stage_number} VALIDATION TESTING")
 
         invalid_payload = payload.copy()
         invalid_payload.pop("plan_context")
@@ -90,7 +139,7 @@ for stage_number in [1, 2, 3]:
             dict(entry) for entry in entries
         ]
 
-        invalid_entries[0]["planned_spend"] += 1
+        invalid_entries[target_index]["planned_spend"] += 1
 
         error = smoke.call_api(
             "/api/performance/evaluate",
@@ -115,7 +164,7 @@ for stage_number in [1, 2, 3]:
             dict(entry) for entry in entries
         ]
 
-        invalid_entries[0]["influencer_id"] = unauthorized_id
+        invalid_entries[target_index]["influencer_id"] = unauthorized_id
 
         error = smoke.call_api(
             "/api/performance/evaluate",
@@ -138,6 +187,23 @@ for stage_number in [1, 2, 3]:
     )
 
     assert evaluation["stage_decision"] == "advance"
+
+    if stage_number == 2:
+
+        accepted = next(
+            row for row in evaluation["evaluations"]
+            if row["influencer_id"] == new_influencer_id
+        )
+
+        assert math.isclose(
+            accepted["planned_spend"],
+            budgets[new_influencer_id],
+            abs_tol=0.01,
+            rel_tol=0
+        )
+
+        print("New Stage 2 influencer acceptance: PASSED")
+        print("Correct revised allocation validation: PASSED")
 
     cumulative_spent = evaluation["cumulative_spent"]
 

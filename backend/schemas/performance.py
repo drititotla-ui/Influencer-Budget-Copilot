@@ -123,7 +123,7 @@ class PerformanceRequest(BaseModel):
 
     has_next_stage: bool
 
-    plan_context: PerformancePlanContext | None = None
+    plan_context: PerformancePlanContext
 
     entries: list[PerformanceEntry] = Field(
         min_length=1
