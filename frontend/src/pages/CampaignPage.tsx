@@ -1,10 +1,10 @@
 import { ArrowRight, ClipboardList, Layers, ShieldCheck, Target } from "lucide-react";
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
+import { CampaignForm } from "@/components/campaign/CampaignForm";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { PlaceholderCard } from "@/components/layout/PlaceholderCard";
 import { WorkflowPreviewStrip } from "@/components/layout/WorkflowPreviewStrip";
-import { WorkspaceFrame } from "@/components/layout/WorkspaceFrame";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { MOTION_EASE } from "@/lib/motion";
@@ -85,14 +85,8 @@ export function CampaignPage() {
       {/* Interactive Five-Step Workflow Map */}
       <WorkflowPreviewStrip />
 
-      {/* Primary Workspace Canvas */}
-      <WorkspaceFrame
-        icon={ClipboardList}
-        label="Primary workspace · Brief Form"
-        endpointTag="POST /api/campaigns/analyze"
-        title="Campaign configuration form will mount here"
-        description="Once Issue #14 and Issue #15 land, this frame hosts the validated brief form (goals, budget ceiling, target niches, creator tiers, and spend bounds) without requiring a database."
-      />
+      {/* Primary Workspace: Campaign Brief Form */}
+      <CampaignForm />
 
       {/* Dimensional Expandable Module Cards */}
       <section aria-labelledby="campaign-modules-heading" className="space-y-3">
