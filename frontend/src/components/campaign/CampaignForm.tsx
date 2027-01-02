@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
@@ -22,6 +22,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { useCampaignState } from "@/hooks/useCampaignState";
 import { MOTION_EASE, NAV_INDICATOR_SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import {
@@ -146,10 +147,20 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function CampaignForm() {
-  const [values, setValues] = useState<CampaignFormValues>(INITIAL_VALUES);
+  const { state, updateBrief, resetCampaign } = useCampaignState();
+  const [values, setValues] = useState<CampaignFormValues>(
+    () => state.brief ?? INITIAL_VALUES
+  );
   const [errors, setErrors] = useState<CampaignValidationErrors>({});
   const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state.brief) {
+      setValues(state.brief);
+    }
+  }, [state.brief]);
 
   const formattedBudget = formatInrPreview(values.totalBudgetInr);
   const durationNum = Number(values.durationWeeks);
@@ -196,6 +207,7 @@ export function CampaignForm() {
     nextValue: CampaignFormValues[K]
   ) => {
     setSubmittedNotice(false);
+    setConfirmingReset(false);
     const nextValues = { ...values, [key]: nextValue };
     setValues(nextValues);
     syncFieldError(key, nextValues);
@@ -203,6 +215,7 @@ export function CampaignForm() {
 
   const toggleCreatorCategory = (category: string) => {
     setSubmittedNotice(false);
+    setConfirmingReset(false);
     const exists = values.creatorCategories.includes(category);
     const nextCategories = exists
       ? values.creatorCategories.filter((item) => item !== category)
@@ -212,10 +225,12 @@ export function CampaignForm() {
     syncFieldError("creatorCategories", nextValues);
   };
 
-  const handleReset = () => {
+  const handleConfirmReset = () => {
+    resetCampaign();
     setValues(INITIAL_VALUES);
     setErrors({});
     setSubmittedNotice(false);
+    setConfirmingReset(false);
   };
 
   const focusFirstInvalidField = (firstField: CampaignFieldKey) => {
@@ -250,6 +265,8 @@ export function CampaignForm() {
     }
 
     setErrors({});
+    updateBrief(values);
+    setConfirmingReset(false);
     setSubmittedNotice(true);
   };
 
@@ -265,7 +282,7 @@ export function CampaignForm() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="lavender">Issue #14 &amp; #15</Badge>
+          <Badge variant="lavender">Issue #14–#16</Badge>
           <span className="hidden text-[11px] font-medium text-muted-foreground sm:inline">
             Currency: INR
           </span>
@@ -849,24 +866,53 @@ export function CampaignForm() {
                   aria-hidden="true"
                 />
                 <p>
-                  <span className="font-semibold">Campaign brief validated.</span>{" "}
-                  Browser state persistence (Issue #16) and live recommendation
-                  analysis (Issue #39) will connect to this CTA.
+                  <span className="font-semibold">
+                    Campaign brief saved to browser session.
+                  </span>{" "}
+                  Live recommendation analysis (Issue #39) will connect to this CTA.
                 </p>
               </motion.div>
             )}
           </AnimatePresence>
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleReset}
-              className="justify-center sm:justify-start"
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Reset defaults</span>
-            </Button>
+            {confirmingReset ? (
+              <div
+                role="alertdialog"
+                aria-label="Confirm campaign reset"
+                className="flex flex-wrap items-center gap-2"
+              >
+                <span className="text-xs font-medium text-foreground">
+                  Clear saved brief &amp; downstream state?
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  onClick={handleConfirmReset}
+                >
+                  Confirm reset
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setConfirmingReset(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setConfirmingReset(true)}
+                className="justify-center sm:justify-start"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                <span>Reset campaign</span>
+              </Button>
+            )}
 
             <Button
               type="submit"
